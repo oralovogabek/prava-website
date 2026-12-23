@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testlar — PravaTest AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo"><span class="logo-icon">🚗</span><span>PravaTest AI</span></a>
+      <nav class="nav">
+        <a href="index.html" class="nav-link" data-i18n="nav_home">Bosh sahifa</a>
+        <a href="theory.html" class="nav-link" data-i18n="nav_theory">Nazariya</a>
+        <a href="tests.html" class="nav-link" data-i18n="nav_tests">Testlar</a>
+        <a href="signs.html" class="nav-link" data-i18n="nav_signs">Yo'l belgilari</a>
+        <a href="ai.html" class="nav-link" data-i18n="nav_ai">AI Yordamchi</a>
+      </nav>
+      <div class="header-actions">
+        <select id="langSelect" class="lang-select"><option value="uz">O'zbek</option><option value="ru">Русский</option><option value="en">English</option></select>
+        <button id="themeToggle" class="btn-icon">🌙</button>
+        <button id="mobileMenuBtn" class="btn-icon mobile-menu-btn">☰</button>
+      </div>
+    </div>
+  </header>
+  <div id="mobileNav" class="mobile-nav">
+    <a href="index.html" class="nav-link" data-i18n="nav_home">Bosh sahifa</a>
+    <a href="theory.html" class="nav-link" data-i18n="nav_theory">Nazariya</a>
+    <a href="tests.html" class="nav-link" data-i18n="nav_tests">Testlar</a>
+    <a href="signs.html" class="nav-link" data-i18n="nav_signs">Yo'l belgilari</a>
+    <a href="ai.html" class="nav-link" data-i18n="nav_ai">AI Yordamchi</a>
+  </div>
+
+  <main>
+    <div class="container">
+      <div class="page-header">
+        <h1 data-i18n="tests_title">Amaliy testlar</h1>
+        <p data-i18n="tests_subtitle">Nazariy bilimlarni mustahkamlash uchun testlar</p>
+      </div>
+
+      <!-- Mode select -->
+      <div id="testSelect" class="test-container">
+        <h3 class="mb-24" data-i18n="test_select_mode">Test rejimini tanlang</h3>
+        <div class="grid-2">
+          <div class="card" style="cursor:pointer;" onclick="startTest('all')">
+            <div class="card-icon">📋</div>
+            <h3 data-i18n="test_all">Barcha mavzular</h3>
+            <p data-i18n="feature2_desc">Ko'p tanlovli savollar, tushuntirishlar.</p>
+            <button class="btn btn-primary mt-24" data-i18n="test_start">Testni boshlash</button>
+          </div>
+          <div class="card" style="cursor:pointer;" onclick="startTest('random')">
+            <div class="card-icon">🎲</div>
+            <h3 data-i18n="test_random">Tasodifiy savollar</h3>
+            <p>Random mix of all topics</p>
+            <button class="btn btn-primary mt-24" data-i18n="test_start">Testni boshlash</button>
+          </div>
+          <div class="card" style="cursor:pointer;" onclick="startTest('category','signals')">
+            <div class="card-icon">🚦</div>
+            <h3 data-i18n="cat_signals">Svetafor</h3>
+            <p data-i18n="test_category">Mavzu bo'yicha</p>
+            <button class="btn btn-primary mt-24" data-i18n="test_start">Testni boshlash</button>
+          </div>
+          <div class="card" style="cursor:pointer;" onclick="startTest('wrong')">
+            <div class="card-icon">❌</div>
+            <h3 data-i18n="test_wrong">Xato qilinganlar</h3>
+            <p>Review previously incorrect answers</p>
+            <button class="btn btn-primary mt-24" data-i18n="test_start">Testni boshlash</button>
+          </div>
+        </div>
+        <p style="margin-top:24px;color:var(--text-muted);font-size:0.875rem;" data-i18n="footer_disclaimer">Bu platforma faqat o'quv maqsadida. Rasmiy imtihon emas.</p>
+      </div>
+
+      <!-- Test area -->
+      <div id="testArea" class="test-container hidden">
+        <div class="test-progress">
+          <span id="qProgress" style="font-weight:600;white-space:nowrap;">Question 1 / 10</span>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:10%;"></div></div>
+        </div>
+        <div class="question-card">
+          <div class="question-number" id="qNum"></div>
+          <div class="question-text" id="qText"></div>
+          <div id="qOptions"></div>
+          <div class="explanation" id="qExplanation"></div>
+        </div>
+        <div class="test-actions">
+          <button class="btn btn-secondary" id="btnPrev" onclick="prevQuestion()" data-i18n="test_prev">Oldingi</button>
+          <div class="flex gap-12">
+            <button class="btn btn-primary" id="btnCheck" onclick="checkAnswer()" data-i18n="test_check">Tekshirish</button>
+            <button class="btn btn-primary" id="btnNext" onclick="nextQuestion()" style="display:none;" data-i18n="test_next">Keyingi</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div id="testResult" class="test-container hidden">
+        <div class="card result-card">
+          <h2 data-i18n="test_result">Natija</h2>
+          <div class="result-score" id="resultScore">0%</div>
+          <div class="result-label" data-i18n="test_score">Ball</div>
+          <div class="result-details">
+            <div class="result-detail">
+              <div class="value" style="color:var(--success);" id="resultCorrect">0</div>
+              <div class="label" data-i18n="test_correct">To'g'ri</div>
+            </div>
+            <div class="result-detail">
+              <div class="value" style="color:var(--danger);" id="resultIncorrect">0</div>
+              <div class="label" data-i18n="test_incorrect">Noto'g'ri</div>
+            </div>
+            <div class="result-detail">
+              <div class="value" id="resultTotal">0</div>
+              <div class="label">Total</div>
+            </div>
+          </div>
+          <div class="flex gap-12" style="justify-content:center;">
+            <button class="btn btn-primary" onclick="retryTest()" data-i18n="test_retry">Qayta urinish</button>
+            <a href="index.html" class="btn btn-secondary" data-i18n="test_home">Bosh sahifaga</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom" style="border:none;padding-top:0;">
+        <span>© 2026 PravaTest AI</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/tests.js"></script>
+</body>
+</html>

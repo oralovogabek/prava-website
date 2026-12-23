@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PravaTest AI — Haydovchilik nazariy imtihoniga tayyorlov</title>
+  <meta name="description" content="O'zbekiston haydovchilik guvohnomasi nazariy imtihoniga tayyorlanish platformasi. Yo'l qoidalari, belgilar, testlar va AI yordamchi.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🚗</span>
+        <span>PravaTest AI</span>
+      </a>
+      <nav class="nav">
+        <a href="index.html" class="nav-link" data-i18n="nav_home">Bosh sahifa</a>
+        <a href="theory.html" class="nav-link" data-i18n="nav_theory">Nazariya</a>
+        <a href="tests.html" class="nav-link" data-i18n="nav_tests">Testlar</a>
+        <a href="signs.html" class="nav-link" data-i18n="nav_signs">Yo'l belgilari</a>
+        <a href="ai.html" class="nav-link" data-i18n="nav_ai">AI Yordamchi</a>
+      </nav>
+      <div class="header-actions">
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="uz">O'zbek</option>
+          <option value="ru">Русский</option>
+          <option value="en">English</option>
+        </select>
+        <button id="themeToggle" class="btn-icon" title="Theme">🌙</button>
+        <button id="mobileMenuBtn" class="btn-icon mobile-menu-btn">☰</button>
+      </div>
+    </div>
+  </header>
+  
+  <div id="mobileNav" class="mobile-nav">
+    <a href="index.html" class="nav-link" data-i18n="nav_home">Bosh sahifa</a>
+    <a href="theory.html" class="nav-link" data-i18n="nav_theory">Nazariya</a>
+    <a href="tests.html" class="nav-link" data-i18n="nav_tests">Testlar</a>
+    <a href="signs.html" class="nav-link" data-i18n="nav_signs">Yo'l belgilari</a>
+    <a href="ai.html" class="nav-link" data-i18n="nav_ai">AI Yordamchi</a>
+  </div>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-content">
+            <h1 data-i18n="hero_title">Haydovchilik guvohnomasi nazariy imtihoniga tayyorlaning</h1>
+            <p data-i18n="hero_subtitle">PravaTest AI — O'zbekiston haydovchilik guvohnomasi nazariy imtihoniga tayyorlanish uchun zamonaviy platforma.</p>
+            <div class="hero-actions">
+              <a href="tests.html" class="btn btn-primary btn-lg" data-i18n="btn_start_test">Testni boshlash</a>
+              <a href="theory.html" class="btn btn-secondary btn-lg" data-i18n="btn_learn_theory">Nazariyani o'rganish</a>
+            </div>
+            <div class="hero-stats">
+              <div class="stat-item">
+                <div class="stat-value">500+</div>
+                <div class="stat-label" data-i18n="stat_questions">Savollar</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="homeTestsCount">0</div>
+                <div class="stat-label" data-i18n="stat_tests">Testlar</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="homeSuccess">—</div>
+                <div class="stat-label" data-i18n="stat_success">Muvaffaqiyat</div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-card">
+            <span class="hero-card-badge">AI</span>
+            <h3 style="margin-bottom:12px;font-size:1.25rem;">PravaTest AI</h3>
+            <p style="color:var(--text-secondary);margin-bottom:20px;font-size:0.95rem;" data-i18n="feature4_desc">Yo'l qoidalari haqida savol bering — AI sodda tilda tushuntiradi.</p>
+            <a href="ai.html" class="btn btn-primary" data-i18n="nav_ai">AI Yordamchi</a>
+            <div style="margin-top:24px;display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="badge badge-primary">UZ</span>
+              <span class="badge badge-primary">RU</span>
+              <span class="badge badge-primary">EN</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section features-section">
+      <div class="container">
+        <div class="section-title">
+          <h2 data-i18n="features_title">Nima uchun PravaTest AI?</h2>
+          <p data-i18n="features_subtitle">Nazariy imtihonga tayyorlanish uchun barcha kerakli vositalar bir joyda</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-icon">📚</div>
+            <h3 data-i18n="feature1_title">Nazariy darslar</h3>
+            <p data-i18n="feature1_desc">Yo'l harakati qoidalari, belgilar, chiziqlar va boshqa muhim mavzular.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">✅</div>
+            <h3 data-i18n="feature2_title">Amaliy testlar</h3>
+            <p data-i18n="feature2_desc">Ko'p tanlovli savollar, tushuntirishlar va progress kuzatuvi.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🚦</div>
+            <h3 data-i18n="feature3_title">Yo'l belgilari</h3>
+            <p data-i18n="feature3_desc">Barcha asosiy yo'l belgilari katalogi — ma'nosi va qo'llanilishi.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🤖</div>
+            <h3 data-i18n="feature4_title">AI Yordamchi</h3>
+            <p data-i18n="feature4_desc">Yo'l qoidalari haqida savol bering — AI sodda tilda tushuntiradi.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">📊</div>
+            <h3 data-i18n="feature5_title">Progress kuzatuvi</h3>
+            <p data-i18n="feature5_desc">Qaysi mavzularni yaxshi bilasiz, qaysilarini takrorlash kerak.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🌐</div>
+            <h3 data-i18n="feature6_title">3 til</h3>
+            <p data-i18n="feature6_desc">O'zbek, rus va ingliz tillarida to'liq interfeys va kontent.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Topics -->
+    <section class="section">
+      <div class="container">
+        <div class="section-title">
+          <h2 data-i18n="topics_title">Mashhur mavzular</h2>
+          <p data-i18n="topics_subtitle">Eng ko'p o'rganiladigan nazariy bo'limlar</p>
+        </div>
+        <div class="grid-2">
+          <a href="theory.html" class="card lesson-card">
+            <div class="lesson-num">1</div>
+            <div>
+              <h3 data-i18n="cat_signals">Svetafor va signal</h3>
+              <p style="color:var(--text-secondary);font-size:0.9rem;" data-i18n="feature1_desc">Yo'l harakati qoidalari asoslari</p>
+            </div>
+          </a>
+          <a href="theory.html" class="card lesson-card">
+            <div class="lesson-num">2</div>
+            <div>
+              <h3 data-i18n="cat_pedestrian">Piyodalar</h3>
+              <p style="color:var(--text-secondary);font-size:0.9rem;">Piyoda o'tish joylari va ustunlik</p>
+            </div>
+          </a>
+          <a href="theory.html" class="card lesson-card">
+            <div class="lesson-num">3</div>
+            <div>
+              <h3 data-i18n="cat_intersections">Chorrahlar</h3>
+              <p style="color:var(--text-secondary);font-size:0.9rem;">Ustunlik va harakat tartibi</p>
+            </div>
+          </a>
+          <a href="signs.html" class="card lesson-card">
+            <div class="lesson-num">4</div>
+            <div>
+              <h3 data-i18n="nav_signs">Yo'l belgilari</h3>
+              <p style="color:var(--text-secondary);font-size:0.9rem;">Ogohlantiruvchi, taqiqlovchi va boshqalar</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section features-section">
+      <div class="container" style="max-width:720px;">
+        <div class="section-title">
+          <h2 data-i18n="faq_title">Ko'p so'raladigan savollar</h2>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question"><span data-i18n="faq1_q">PravaTest AI rasmiy imtihonmi?</span><span class="faq-icon">▼</span></button>
+          <div class="faq-answer" data-i18n="faq1_a">Yo'q. Bu platforma faqat nazariy imtihonga tayyorlanish uchun mo'ljallangan o'quv vositasidir.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question"><span data-i18n="faq2_q">Qanday tillarda ishlaydi?</span><span class="faq-icon">▼</span></button>
+          <div class="faq-answer" data-i18n="faq2_a">Platforma to'liq o'zbek, rus va ingliz tillarida ishlaydi.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question"><span data-i18n="faq3_q">AI yordamchi nima qila oladi?</span><span class="faq-icon">▼</span></button>
+          <div class="faq-answer" data-i18n="faq3_a">AI yordamchi yo'l harakati qoidalari, belgilar va test savollari haqida tushuntirishlar beradi.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question"><span data-i18n="faq4_q">Ma'lumotlar qayerda saqlanadi?</span><span class="faq-icon">▼</span></button>
+          <div class="faq-answer" data-i18n="faq4_a">Progress va sozlamalar brauzeringizda (localStorage) saqlanadi.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo"><span class="logo-icon">🚗</span> PravaTest AI</div>
+          <p data-i18n="footer_desc">O'zbekiston haydovchilik guvohnomasi nazariy imtihoniga tayyorlanish platformasi.</p>
+        </div>
+        <div>
+          <h4 data-i18n="footer_product">Mahsulot</h4>
+          <ul class="footer-links">
+            <li><a href="theory.html" data-i18n="nav_theory">Nazariya</a></li>
+            <li><a href="tests.html" data-i18n="nav_tests">Testlar</a></li>
+            <li><a href="signs.html" data-i18n="nav_signs">Yo'l belgilari</a></li>
+            <li><a href="ai.html" data-i18n="nav_ai">AI Yordamchi</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 data-i18n="footer_resources">Resurslar</h4>
+          <ul class="footer-links">
+            <li><a href="tests.html" data-i18n="btn_start_test">Testni boshlash</a></li>
+            <li><a href="theory.html" data-i18n="btn_learn_theory">Nazariyani o'rganish</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 data-i18n="footer_legal">Huquqiy</h4>
+          <ul class="footer-links">
+            <li><span data-i18n="footer_disclaimer">Bu platforma faqat o'quv maqsadida. Rasmiy imtihon emas.</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 PravaTest AI. <span data-i18n="footer_rights">Barcha huquqlar himoyalangan.</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/data.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const stats = getStats();
+      document.getElementById('homeTestsCount').textContent = stats.totalTests;
+      document.getElementById('homeSuccess').textContent = stats.totalTests ? stats.avgScore + '%' : '—';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — PravaTest AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .admin-login { max-width: 400px; margin: 80px auto; padding: 32px; }
+    .admin-tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+    .admin-tab { padding: 10px 18px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text-secondary); font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    .admin-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .admin-section { display: none; }
+    .admin-section.active { display: block; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 6px; color: var(--text-secondary); }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-secondary); color: var(--text-primary); font-size: 0.95rem; font-family: inherit; outline: none; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
+    .form-group textarea { min-height: 80px; resize: vertical; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .admin-table th, .admin-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    .admin-table th { font-weight: 600; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .admin-table tr:hover td { background: var(--bg-tertiary); }
+    .btn-danger-sm { padding: 6px 12px; font-size: 0.8rem; background: var(--danger); color: white; border: none; border-radius: 6px; cursor: pointer; }
+    .btn-edit-sm { padding: 6px 12px; font-size: 0.8rem; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; margin-right: 6px; }
+    .admin-header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .lang-tabs { display: flex; gap: 4px; margin-bottom: 12px; }
+    .lang-tab { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-tertiary); cursor: pointer; font-size: 0.8rem; font-weight: 600; }
+    .lang-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+    .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; text-align: center; }
+    .stat-card .num { font-size: 2rem; font-weight: 800; color: var(--primary); }
+    .stat-card .lbl { font-size: 0.85rem; color: var(--text-muted); }
+    @media (max-width: 768px) { .form-row { grid-template-columns: 1fr; } .stats-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo"><span class="logo-icon">🚗</span><span>PravaTest AI</span></a>
+      <nav class="nav">
+        <a href="index.html" class="nav-link">Bosh sahifa</a>
+        <a href="admin.html" class="nav-link active">Admin</a>
+      </nav>
+      <div class="header-actions">
+        <button id="themeToggle" class="btn-icon">🌙</button>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm" style="display:none;">Chiqish</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div id="loginScreen" class="card admin-login">
+        <h2 style="margin-bottom:8px;text-align:center;">Admin Panel</h2>
+        <p style="text-align:center;color:var(--text-secondary);margin-bottom:24px;font-size:0.9rem;">Faqat administratorlar uchun</p>
+        <div class="form-group">
+          <label>Parol</label>
+          <input type="password" id="adminPassword" placeholder="Parolni kiriting" autocomplete="off">
+        </div>
+        <button class="btn btn-primary" style="width:100%;" id="loginBtn">Kirish</button>
+        <p id="loginError" style="color:var(--danger);margin-top:12px;text-align:center;display:none;font-size:0.9rem;">Noto'g'ri parol</p>
+        <p style="margin-top:20px;text-align:center;font-size:0.8rem;color:var(--text-muted);">Default parol: <strong>admin123</strong></p>
+      </div>
+
+      <div id="adminDashboard" class="hidden" style="padding:40px 0;">
+        <div class="admin-header-bar">
+          <div>
+            <h1 style="font-size:1.75rem;">Admin Panel</h1>
+            <p style="color:var(--text-secondary);">Ma'lumotlarni qo'shish, tahrirlash va o'chirish</p>
+          </div>
+          <a href="index.html" class="btn btn-secondary btn-sm">← Saytga qaytish</a>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card"><div class="num" id="statQuestions">0</div><div class="lbl">Savollar</div></div>
+          <div class="stat-card"><div class="num" id="statLessons">0</div><div class="lbl">Darslar</div></div>
+          <div class="stat-card"><div class="num" id="statSigns">0</div><div class="lbl">Yo'l belgilari</div></div>
+        </div>
+
+        <div class="admin-tabs">
+          <button class="admin-tab active" data-tab="questions">📝 Savollar</button>
+          <button class="admin-tab" data-tab="lessons">📚 Darslar</button>
+          <button class="admin-tab" data-tab="signs">🚦 Belgilar</button>
+          <button class="admin-tab" data-tab="settings">⚙️ Sozlamalar</button>
+        </div>
+
+        <!-- QUESTIONS -->
+        <div class="admin-section active" id="tab-questions">
+          <div class="card mb-24">
+            <h3 style="margin-bottom:16px;" id="qFormTitle">Yangi savol qo'shish</h3>
+            <input type="hidden" id="qEditId">
+            <div class="lang-tabs" id="qLangTabs">
+              <button class="lang-tab active" data-lang="uz">O'zbek</button>
+              <button class="lang-tab" data-lang="ru">Русский</button>
+              <button class="lang-tab" data-lang="en">English</button>
+            </div>
+            <div class="form-group"><label>Savol matni</label><textarea id="qText" placeholder="Savolni yozing..."></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label>Variant A</label><input type="text" id="qOpt0" placeholder="A"></div>
+              <div class="form-group"><label>Variant B</label><input type="text" id="qOpt1" placeholder="B"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Variant C</label><input type="text" id="qOpt2" placeholder="C"></div>
+              <div class="form-group"><label>Variant D</label><input type="text" id="qOpt3" placeholder="D"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>To'g'ri javob</label>
+                <select id="qCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+              </div>
+              <div class="form-group">
+                <label>Kategoriya</label>
+                <select id="qCategory">
+                  <option value="general">Umumiy</option><option value="signals">Svetafor</option>
+                  <option value="signs">Belgilar</option><option value="pedestrian">Piyodalar</option>
+                  <option value="intersections">Chorrahlar</option><option value="speed">Tezlik</option>
+                  <option value="parking">To'xtash</option><option value="safety">Xavfsizlik</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group"><label>Tushuntirish</label><textarea id="qExplanation" placeholder="Nima uchun bu javob to'g'ri..."></textarea></div>
+            <div class="flex gap-12">
+              <button class="btn btn-primary" id="qSaveBtn">Saqlash</button>
+              <button class="btn btn-secondary" id="qCancelBtn" style="display:none;">Bekor qilish</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:16px;">Barcha savollar</h3>
+            <div style="overflow-x:auto;">
+              <table class="admin-table">
+                <thead><tr><th>ID</th><th>Savol (UZ)</th><th>Kategoriya</th><th>To'g'ri</th><th>Amallar</th></tr></thead>
+                <tbody id="qTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- LESSONS -->
+        <div class="admin-section" id="tab-lessons">
+          <div class="card mb-24">
+            <h3 style="margin-bottom:16px;" id="lFormTitle">Yangi dars qo'shish</h3>
+            <input type="hidden" id="lEditId">
+            <div class="lang-tabs" id="lLangTabs">
+              <button class="lang-tab active" data-lang="uz">O'zbek</button>
+              <button class="lang-tab" data-lang="ru">Русский</button>
+              <button class="lang-tab" data-lang="en">English</button>
+            </div>
+            <div class="form-group"><label>Sarlavha</label><input type="text" id="lTitle" placeholder="Dars nomi"></div>
+            <div class="form-group"><label>Qisqa tavsif</label><input type="text" id="lDesc" placeholder="Qisqa tavsif"></div>
+            <div class="form-group">
+              <label>Kategoriya</label>
+              <select id="lCategory">
+                <option value="general">Umumiy</option><option value="signals">Svetafor</option>
+                <option value="signs">Belgilar</option><option value="pedestrian">Piyodalar</option>
+                <option value="intersections">Chorrahlar</option><option value="speed">Tezlik</option>
+                <option value="parking">To'xtash</option><option value="safety">Xavfsizlik</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Kontent (HTML mumkin)</label><textarea id="lContent" style="min-height:140px;" placeholder="<p>Dars matni...</p>"></textarea></div>
+            <div class="flex gap-12">
+              <button class="btn btn-primary" id="lSaveBtn">Saqlash</button>
+              <button class="btn btn-secondary" id="lCancelBtn" style="display:none;">Bekor qilish</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:16px;">Barcha darslar</h3>
+            <div style="overflow-x:auto;">
+              <table class="admin-table">
+                <thead><tr><th>ID</th><th>Sarlavha (UZ)</th><th>Kategoriya</th><th>Amallar</th></tr></thead>
+                <tbody id="lTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIGNS -->
+        <div class="admin-section" id="tab-signs">
+          <div class="card mb-24">
+            <h3 style="margin-bottom:16px;" id="sFormTitle">Yangi belgi qo'shish</h3>
+            <input type="hidden" id="sEditId">
+            <div class="lang-tabs" id="sLangTabs">
+              <button class="lang-tab active" data-lang="uz">O'zbek</button>
+              <button class="lang-tab" data-lang="ru">Русский</button>
+              <button class="lang-tab" data-lang="en">English</button>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Emoji / Ikonka</label><input type="text" id="sEmoji" placeholder="⚠️" maxlength="4"></div>
+              <div class="form-group">
+                <label>Kategoriya</label>
+                <select id="sCategory">
+                  <option value="warning">Ogohlantiruvchi</option><option value="priority">Ustunlik</option>
+                  <option value="prohibit">Taqiqlovchi</option><option value="mandatory">Majburiy</option>
+                  <option value="info">Axborot</option><option value="service">Xizmat</option>
+                  <option value="additional">Qo'shimcha</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group"><label>Nomi</label><input type="text" id="sName" placeholder="Belgi nomi"></div>
+            <div class="form-group"><label>Ma'nosi</label><textarea id="sMeaning" placeholder="Belgi ma'nosi..."></textarea></div>
+            <div class="form-group"><label>Misol</label><input type="text" id="sExample" placeholder="Qayerda qo'llaniladi"></div>
+            <div class="flex gap-12">
+              <button class="btn btn-primary" id="sSaveBtn">Saqlash</button>
+              <button class="btn btn-secondary" id="sCancelBtn" style="display:none;">Bekor qilish</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:16px;">Barcha belgilar</h3>
+            <div style="overflow-x:auto;">
+              <table class="admin-table">
+                <thead><tr><th>Ikonka</th><th>Nomi (UZ)</th><th>Kategoriya</th><th>Amallar</th></tr></thead>
+                <tbody id="sTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div class="admin-section" id="tab-settings">
+          <div class="card mb-24">
+            <h3 style="margin-bottom:16px;">Parolni o'zgartirish</h3>
+            <div class="form-group"><label>Yangi parol</label><input type="password" id="newPassword" placeholder="Yangi parol"></div>
+            <button class="btn btn-primary" id="changePassBtn">Parolni saqlash</button>
+          </div>
+          <div class="card mb-24">
+            <h3 style="margin-bottom:16px;">Ma'lumotlarni boshqarish</h3>
+            <p style="color:var(--text-secondary);margin-bottom:16px;font-size:0.9rem;">Barcha custom ma'lumotlarni o'chirib, asl ma'lumotlarga qaytarish.</p>
+            <button class="btn btn-danger" id="resetDataBtn">Barcha custom ma'lumotlarni o'chirish</button>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:16px;">Export / Import</h3>
+            <p style="color:var(--text-secondary);margin-bottom:16px;font-size:0.9rem;">Ma'lumotlarni JSON formatida yuklab olish yoki yuklash.</p>
+            <div class="flex gap-12">
+              <button class="btn btn-secondary" id="exportBtn">Export JSON</button>
+              <label class="btn btn-secondary" style="cursor:pointer;">Import JSON<input type="file" id="importFile" accept=".json" style="display:none;"></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/main.js"></script>
+  <script src="js/data.js"></script>
+  <script>
+  const ADMIN_PASS_KEY = 'pravetest_admin_pass';
+  const DATA_KEY = 'pravetest_custom_data';
+  const DEFAULT_PASS = 'admin123';
+
+  let qFormLang = 'uz', lFormLang = 'uz', sFormLang = 'uz';
+  let qDraft = { text:{}, options:{uz:[],ru:[],en:[]}, explanation:{}, correct:0, category:'general' };
+  let lDraft = { title:{}, desc:{}, content:{}, category:'general' };
+  let sDraft = { name:{}, meaning:{}, example:{}, emoji:'⚠️', category:'warning' };
+
+  function getAdminPass() { return localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_PASS; }
+  function isLoggedIn() { return sessionStorage.getItem('pravetest_admin') === '1'; }
+
+  function login() {
+    if (document.getElementById('adminPassword').value === getAdminPass()) {
+      sessionStorage.setItem('pravetest_admin', '1');
+      showDashboard();
+    } else {
+      document.getElementById('loginError').style.display = 'block';
+    }
+  }
+
+  function logout() {
+    sessionStorage.removeItem('pravetest_admin');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('adminDashboard').classList.add('hidden');
+    document.getElementById('logoutBtn').style.display = 'none';
+  }
+
+  function showDashboard() {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('adminDashboard').classList.remove('hidden');
+    document.getElementById('logoutBtn').style.display = 'inline-flex';
+    loadAll();
+  }
+
+  function getCustomData() { try { return JSON.parse(localStorage.getItem(DATA_KEY) || '{}'); } catch { return {}; } }
+  function saveCustomData(data) { localStorage.setItem(DATA_KEY, JSON.stringify(data)); }
+
+  function getQuestions() { const c = getCustomData(); return c.questions || (typeof QUESTIONS !== 'undefined' ? QUESTIONS : []); }
+  function getLessons() { const c = getCustomData(); return c.lessons || (typeof LESSONS !== 'undefined' ? LESSONS : []); }
+  function getSigns() { const c = getCustomData(); return c.signs || (typeof SIGNS !== 'undefined' ? SIGNS : []); }
+  function setQuestions(arr) { const d = getCustomData(); d.questions = arr; saveCustomData(d); }
+  function setLessons(arr) { const d = getCustomData(); d.lessons = arr; saveCustomData(d); }
+  function setSigns(arr) { const d = getCustomData(); d.signs = arr; saveCustomData(d); }
+  function uid(prefix) { return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function updateStats() {
+    document.getElementById('statQuestions').textContent = getQuestions().length;
+    document.getElementById('statLessons').textContent = getLessons().length;
+    document.getElementById('statSigns').textContent = getSigns().length;
+  }
+
+  document.querySelectorAll('.admin-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  function setupLangTabs(containerId, getLang, setLang, onSwitch) {
+    document.querySelectorAll('#' + containerId + ' .lang-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        onSwitch(getLang());
+        document.querySelectorAll('#' + containerId + ' .lang-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        setLang(tab.dataset.lang);
+        onSwitch(null);
+      });
+    });
+  }
+
+  function saveQDraft(lang) {
+    if (!lang) return;
+    qDraft.text[lang] = document.getElementById('qText').value;
+    qDraft.options[lang] = [document.getElementById('qOpt0').value, document.getElementById('qOpt1').value, document.getElementById('qOpt2').value, document.getElementById('qOpt3').value];
+    qDraft.explanation[lang] = document.getElementById('qExplanation').value;
+    qDraft.correct = parseInt(document.getElementById('qCorrect').value);
+    qDraft.category = document.getElementById('qCategory').value;
+  }
+  function loadQDraft(lang) {
+    if (!lang) return;
+    document.getElementById('qText').value = qDraft.text[lang] || '';
+    const opts = qDraft.options[lang] || ['','','',''];
+    document.getElementById('qOpt0').value = opts[0] || '';
+    document.getElementById('qOpt1').value = opts[1] || '';
+    document.getElementById('qOpt2').value = opts[2] || '';
+    document.getElementById('qOpt3').value = opts[3] || '';
+    document.getElementById('qExplanation').value = qDraft.explanation[lang] || '';
+    document.getElementById('qCorrect').value = qDraft.correct;
+    document.getElementById('qCategory').value = qDraft.category;
+  }
+  setupLangTabs('qLangTabs', () => qFormLang, (l) => { qFormLang = l; }, (prev) => { if (prev) saveQDraft(prev); else loadQDraft(qFormLang); });
+
+  function renderQTable() {
+    const list = getQuestions();
+    document.getElementById('qTableBody').innerHTML = list.map(q =>
+      `<tr><td style="font-size:0.8rem;color:var(--text-muted);">${q.id}</td><td>${(q.text&&q.text.uz)||'—'}</td><td>${q.category||'—'}</td><td>${['A','B','C','D'][q.correct]||'—'}</td>
+      <td><button class="btn-edit-sm" onclick="editQuestion('${q.id}')">Tahrirlash</button>
+      <button class="btn-danger-sm" onclick="deleteQuestion('${q.id}')">O'chirish</button></td></tr>`
+    ).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">Savollar yo\'q</td></tr>';
+  }
+
+  function resetQForm() {
+    qDraft = { text:{}, options:{uz:[],ru:[],en:[]}, explanation:{}, correct:0, category:'general' };
+    document.getElementById('qEditId').value = '';
+    document.getElementById('qFormTitle').textContent = 'Yangi savol qo\'shish';
+    document.getElementById('qCancelBtn').style.display = 'none';
+    qFormLang = 'uz';
+    document.querySelectorAll('#qLangTabs .lang-tab').forEach(t => t.classList.toggle('active', t.dataset.lang === 'uz'));
+    loadQDraft('uz');
+  }
+
+  window.editQuestion = function(id) {
+    const q = getQuestions().find(x => x.id === id); if (!q) return;
+    qDraft = { text: Object.assign({}, q.text), options: { uz:[...(q.options.uz||[])], ru:[...(q.options.ru||[])], en:[...(q.options.en||[])] }, explanation: Object.assign({}, q.explanation), correct: q.correct, category: q.category };
+    document.getElementById('qEditId').value = id;
+    document.getElementById('qFormTitle').textContent = 'Savolni tahrirlash';
+    document.getElementById('qCancelBtn').style.display = 'inline-flex';
+    qFormLang = 'uz';
+    document.querySelectorAll('#qLangTabs .lang-tab').forEach(t => t.classList.toggle('active', t.dataset.lang === 'uz'));
+    loadQDraft('uz'); window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.deleteQuestion = function(id) {
+    if (!confirm('Ushbu savolni o\'chirishni xohlaysizmi?')) return;
+    setQuestions(getQuestions().filter(q => q.id !== id)); renderQTable(); updateStats();
+  };
+
+  document.getElementById('qSaveBtn').addEventListener('click', () => {
+    saveQDraft(qFormLang);
+    if (!qDraft.text.uz || !qDraft.text.uz.trim()) { alert('O\'zbek tilida savol matni majburiy!'); return; }
+    const editId = document.getElementById('qEditId').value;
+    let list = getQuestions();
+    ['uz','ru','en'].forEach(l => { if (!qDraft.options[l] || qDraft.options[l].length < 4) { qDraft.options[l] = qDraft.options[l] || ['','','','']; while (qDraft.options[l].length < 4) qDraft.options[l].push(''); } });
+    const item = { id: editId || uid('q'), category: qDraft.category, text: qDraft.text, options: qDraft.options, correct: qDraft.correct, explanation: qDraft.explanation };
+    if (editId) list = list.map(q => q.id === editId ? item : q); else list.push(item);
+    setQuestions(list); resetQForm(); renderQTable(); updateStats(); alert('Saqlandi!');
+  });
+  document.getElementById('qCancelBtn').addEventListener('click', resetQForm);
+
+  function saveLDraft(lang) { if (!lang) return; lDraft.title[lang] = document.getElementById('lTitle').value; lDraft.desc[lang] = document.getElementById('lDesc').value; lDraft.content[lang] = document.getElementById('lContent').value; lDraft.category = document.getElementById('lCategory').value; }
+  function loadLDraft(lang) { if (!lang) return; document.getElementById('lTitle').value = lDraft.title[lang] || ''; document.getElementById('lDesc').value = lDraft.desc[lang] || ''; document.getElementById('lContent').value = lDraft.content[lang] || ''; document.getElementById('lCategory').value = lDraft.category; }
+  setupLangTabs('lLangTabs', () => lFormLang, (l) => { lFormLang = l; }, (prev) => { if (prev) saveLDraft(prev); else loadLDraft(lFormLang); });
+
+  function renderLTable() {
+    const list = getLessons();
+    document.getElementById('lTableBody').innerHTML = list.map(l =>
+      `<tr><td style="font-size:0.8rem;color:var(--text-muted);">${l.id}</td><td>${(l.title&&l.title.uz)||'—'}</td><td>${l.category||'—'}</td>
+      <td><button class="btn-edit-sm" onclick="editLesson('${l.id}')">Tahrirlash</button>
+      <button class="btn-danger-sm" onclick="deleteLesson('${l.id}')">O'chirish</button></td></tr>`
+    ).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Darslar yo\'q</td></tr>';
+  }
+
+  function resetLForm() {
+    lDraft = { title:{}, desc:{}, content:{}, category:'general' };
+    document.getElementById('lEditId').value = ''; document.getElementById('lFormTitle').textContent = 'Yangi dars qo\'shish';
+    document.getElementById('lCancelBtn').style.display = 'none'; lFormLang = 'uz';
+    document.querySelectorAll('#lLangTabs .lang-tab').forEach(t => t.classList.toggle('active', t.dataset.lang === 'uz')); loadLDraft('uz');
+  }
+
+  window.editLesson = function(id) {
+    const l = getLessons().find(x => x.id === id); if (!l) return;
+    lDraft = { title: Object.assign({}, l.title), desc: Object.assign({}, l.desc), content: Object.assign({}, l.content), category: l.category };
+    document.getElementById('lEditId').value = id; document.getElementById('lFormTitle').textContent = 'Darsni tahrirlash';
+    document.getElementById('lCancelBtn').style.display = 'inline-flex'; lFormLang = 'uz';
+    document.querySelectorAll('#lLangTabs .lang-tab').forEach(t => t.classList.toggle('active', t.dataset.lang === 'uz')); loadLDraft('uz'); window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.deleteLesson = function(id) {
+    if (!confirm('Ushbu darsni o\'chirishni xohlaysizmi?')) return;
+    setLessons(getLessons().filter(l => l.id !== id)); renderLTable(); updateStats();
+  };
+
+  document.getElementById('lSaveBtn').addEventListener('click', () => {
+    saveLDraft(lFormLang);
+    if (!lDraft.title.uz || !lDraft.title.uz.trim()) { alert('O\'zbek tilida sarlavha majburiy!'); return; }
+    const editId = document.getElementById('lEditId').value;
+    let list = getLessons();
+    const item = { id: editId || uid('les'), category: lDraft.category, title: lDraft.title, desc: lDraft.desc, content: lDraft.content };
+    if (editId) list = list.map(l => l.id === editId ? item : l); else list.push(item);
+    setLessons(list); resetLForm(); renderLTable(); updateStats(); alert('Saqlandi!');
+  });
+  document.getElementById('lCancelBtn').addEventListener('click', resetLForm);
+
+  function saveSDraft(lang) { if (!lang) return; sDraft.name[lang] = document.getElementById('sName').value; sDraft.meaning[lang] = document.getElementById('sMeaning').value; sDraft.example[lang] = document.getElementById('sExample').value; sDraft.emoji = document.getElementById('sEmoji').value || '⚠️'; sDraft.category = document.getElementById('sCategory').value; }
+  function loadSDraft(lang) { if (!lang) return; document.getElementById('sName').value = sDraft.name[lang] || ''; document.getElementById('sMeaning').value = sDraft.meaning[lang] || ''; document.getElementById('sExample').value = sDraft.example[lang] || ''; document.getElementById('sEmoji').value = sDraft.emoji; document.getElementById('sCategory').value = sDraft.category; }
+  setupLangTabs('sLangTabs', () => sFormLang, (l) => { sFormLang = l; }, (prev) => { if (prev) saveSDraft(prev); else loadSDraft(sFormLang); });
+
+  function renderSTable() {
+    const list = getSigns();
+    document.getElementById('sTableBody').innerHTML = list.map(s =>
+      `<tr><td style="font-size:1.5rem;">${s.emoji||'—'}</td><td>${(s.name&&s.name.uz)||'—'}</td><td>${s.category||'—'}</td>
+      <td><button class="btn-edit-sm" onclick="editSign('${s.id}')">Tahrirlash</button>
+      <button class="btn-danger-sm" onclick="deleteSign('${s.id}')">O'chirish</button></td></tr>`
+    ).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Belgilar yo\'q</td></tr>';
+  }
+
+  function resetSForm() {
+    sDraft = { name:{}, meaning:{}, example:{}, emoji:'⚠️', category:'warning' };
+    document.getElementById('sEditId').value = ''; document.getElementById('sFormTitle').textContent = 'Yangi belgi qo\'shish';
+    document.getElementById('sCancelBtn').style.display = 'none'; sFormLang = 'uz';
+    document.querySelectorAll('#sLangTabs .lang-tab').forEach(t => t.classList.toggle('active', t.dataset.lang === 'uz')); loadSDraft('uz');
+  }
+
+  window.editSign = function(id) {
+    const s = getSigns().find(x => x.id === id); if (!s) return;
+    sDraft = { name: Object.assign({}, s.name), meaning: Object.assign({}, s.meaning), example: Object.assign({}, s.example), emoji: s.emoji, category: s.category };
+    document.getElementById('sEditId').value = id; document.getElementById('sFormTitle').textContent = 'Belgini tahrirlash';
+    document.getElementById('sCancelBtn').style.display = 'inline-flex'; sFormLang = 'uz';
+    document.querySelectorAll('#sLangTabs .lang-tab').forEach(t => t.classList.toggle('active', t.dataset.lang === 'uz')); loadSDraft('uz'); window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.deleteSign = function(id) {
+    if (!confirm('Ushbu belgini o\'chirishni xohlaysizmi?')) return;
+    setSigns(getSigns().filter(s => s.id !== id)); renderSTable(); updateStats();
+  };
+
+  document.getElementById('sSaveBtn').addEventListener('click', () => {
+    saveSDraft(sFormLang);
+    if (!sDraft.name.uz || !sDraft.name.uz.trim()) { alert('O\'zbek tilida belgi nomi majburiy!'); return; }
+    const editId = document.getElementById('sEditId').value;
+    let list = getSigns();
+    const item = { id: editId || uid('s'), category: sDraft.category, emoji: sDraft.emoji, name: sDraft.name, meaning: sDraft.meaning, example: sDraft.example };
+    if (editId) list = list.map(s => s.id === editId ? item : s); else list.push(item);
+    setSigns(list); resetSForm(); renderSTable(); updateStats(); alert('Saqlandi!');
+  });
+  document.getElementById('sCancelBtn').addEventListener('click', resetSForm);
+
+  document.getElementById('changePassBtn').addEventListener('click', () => {
+    const p = document.getElementById('newPassword').value.trim();
+    if (p.length < 4) { alert('Parol kamida 4 belgidan iborat bo\'lsin'); return; }
+    localStorage.setItem(ADMIN_PASS_KEY, p); document.getElementById('newPassword').value = ''; alert('Parol o\'zgartirildi!');
+  });
+
+  document.getElementById('resetDataBtn').addEventListener('click', () => {
+    if (!confirm('Barcha custom ma\'lumotlar o\'chiriladi. Davom etasizmi?')) return;
+    localStorage.removeItem(DATA_KEY); loadAll(); alert('Default ma\'lumotlarga qaytarildi');
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const data = getCustomData();
+    if (!data.questions) data.questions = getQuestions();
+    if (!data.lessons) data.lessons = getLessons();
+    if (!data.signs) data.signs = getSigns();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pravetest-data.json'; a.click();
+  });
+
+  document.getElementById('importFile').addEventListener('change', (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => { try { saveCustomData(JSON.parse(ev.target.result)); loadAll(); alert('Import muvaffaqiyatli!'); } catch { alert('Noto\'g\'ri JSON fayl'); } };
+    reader.readAsText(file);
+  });
+
+  function loadAll() {
+    const custom = getCustomData();
+    if (!custom.questions && typeof QUESTIONS !== 'undefined') {
+      custom.questions = JSON.parse(JSON.stringify(QUESTIONS));
+      custom.lessons = JSON.parse(JSON.stringify(LESSONS));
+      custom.signs = JSON.parse(JSON.stringify(SIGNS));
+      saveCustomData(custom);
+    }
+    renderQTable(); renderLTable(); renderSTable(); updateStats();
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', login);
+  document.getElementById('adminPassword').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+  document.getElementById('logoutBtn').addEventListener('click', logout);
+  document.addEventListener('DOMContentLoaded', () => { if (isLoggedIn()) showDashboard(); });
+  </script>
+</body>
+</html>

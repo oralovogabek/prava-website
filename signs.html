@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yo'l belgilari — PravaTest AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo"><span class="logo-icon">🚗</span><span>PravaTest AI</span></a>
+      <nav class="nav">
+        <a href="index.html" class="nav-link" data-i18n="nav_home">Bosh sahifa</a>
+        <a href="theory.html" class="nav-link" data-i18n="nav_theory">Nazariya</a>
+        <a href="tests.html" class="nav-link" data-i18n="nav_tests">Testlar</a>
+        <a href="signs.html" class="nav-link" data-i18n="nav_signs">Yo'l belgilari</a>
+        <a href="ai.html" class="nav-link" data-i18n="nav_ai">AI Yordamchi</a>
+      </nav>
+      <div class="header-actions">
+        <select id="langSelect" class="lang-select"><option value="uz">O'zbek</option><option value="ru">Русский</option><option value="en">English</option></select>
+        <button id="themeToggle" class="btn-icon">🌙</button>
+        <button id="mobileMenuBtn" class="btn-icon mobile-menu-btn">☰</button>
+      </div>
+    </div>
+  </header>
+  <div id="mobileNav" class="mobile-nav">
+    <a href="index.html" class="nav-link" data-i18n="nav_home">Bosh sahifa</a>
+    <a href="theory.html" class="nav-link" data-i18n="nav_theory">Nazariya</a>
+    <a href="tests.html" class="nav-link" data-i18n="nav_tests">Testlar</a>
+    <a href="signs.html" class="nav-link" data-i18n="nav_signs">Yo'l belgilari</a>
+    <a href="ai.html" class="nav-link" data-i18n="nav_ai">AI Yordamchi</a>
+  </div>
+
+  <main>
+    <div class="container">
+      <div class="page-header">
+        <h1 data-i18n="signs_title">Yo'l belgilari</h1>
+        <p data-i18n="signs_subtitle">Asosiy yo'l belgilari katalogi — ma'nosi va qo'llanilishi</p>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="signSearch" data-i18n="signs_search" placeholder="Belgini qidirish...">
+      </div>
+
+      <div class="pills" id="signPills">
+        <button class="pill active" data-cat="all" data-i18n="cat_all">Barchasi</button>
+        <button class="pill" data-cat="warning" data-i18n="sign_warning">Ogohlantiruvchi</button>
+        <button class="pill" data-cat="priority" data-i18n="sign_priority">Ustunlik</button>
+        <button class="pill" data-cat="prohibit" data-i18n="sign_prohibit">Taqiqlovchi</button>
+        <button class="pill" data-cat="mandatory" data-i18n="sign_mandatory">Majburiy</button>
+        <button class="pill" data-cat="info" data-i18n="sign_info">Axborot</button>
+        <button class="pill" data-cat="service" data-i18n="sign_service">Xizmat</button>
+        <button class="pill" data-cat="additional" data-i18n="sign_additional">Qo'shimcha</button>
+      </div>
+
+      <div class="sign-grid" id="signsGrid"></div>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="signModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle"></h3>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="text-align:center;font-size:64px;margin-bottom:16px;" id="modalEmoji"></div>
+        <p><strong data-i18n="sign_meaning">Ma'nosi</strong></p>
+        <p id="modalMeaning" style="color:var(--text-secondary);margin-bottom:16px;"></p>
+        <p><strong data-i18n="sign_example">Misol</strong></p>
+        <p id="modalExample" style="color:var(--text-secondary);"></p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom" style="border:none;padding-top:0;">
+        <span>© 2026 PravaTest AI. <span data-i18n="footer_disclaimer">Bu platforma faqat o'quv maqsadida.</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/data.js"></script>
+  <script>
+    let signFilter = 'all';
+    let searchQuery = '';
+
+    function renderSigns() {
+      const grid = document.getElementById('signsGrid');
+      const lang = currentLang;
+      let list = SIGNS;
+      if (signFilter !== 'all') list = list.filter(s => s.category === signFilter);
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        list = list.filter(s => {
+          const name = (s.name[lang] || s.name.en).toLowerCase();
+          const meaning = (s.meaning[lang] || s.meaning.en).toLowerCase();
+          return name.includes(q) || meaning.includes(q);
+        });
+      }
+      
+      if (list.length === 0) {
+        grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:40px;" data-i18n="empty">Hozircha ma'lumot yo'q</p>`;
+        return;
+      }
+      
+      grid.innerHTML = list.map(s => `
+        <div class="card sign-card" data-id="${s.id}">
+          <div class="sign-visual">${s.emoji}</div>
+          <h4>${s.name[lang] || s.name.en}</h4>
+          <div class="sign-cat">${t('sign_' + (s.category === 'prohibit' ? 'prohibit' : s.category === 'warning' ? 'warning' : s.category === 'priority' ? 'priority' : s.category === 'mandatory' ? 'mandatory' : s.category === 'info' ? 'info' : s.category === 'service' ? 'service' : 'additional'))}</div>
+        </div>
+      `).join('');
+      
+      grid.querySelectorAll('.sign-card').forEach(card => {
+        card.addEventListener('click', () => openSign(card.dataset.id));
+      });
+    }
+
+    function openSign(id) {
+      const s = SIGNS.find(x => x.id === id);
+      if (!s) return;
+      const lang = currentLang;
+      document.getElementById('modalTitle').textContent = s.name[lang] || s.name.en;
+      document.getElementById('modalEmoji').textContent = s.emoji;
+      document.getElementById('modalMeaning').textContent = s.meaning[lang] || s.meaning.en;
+      document.getElementById('modalExample').textContent = s.example[lang] || s.example.en;
+      document.getElementById('signModal').classList.add('open');
+    }
+
+    document.getElementById('modalClose').addEventListener('click', () => {
+      document.getElementById('signModal').classList.remove('open');
+    });
+    document.getElementById('signModal').addEventListener('click', e => {
+      if (e.target.id === 'signModal') e.target.classList.remove('open');
+    });
+
+    document.querySelectorAll('#signPills .pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('#signPills .pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        signFilter = pill.dataset.cat;
+        renderSigns();
+      });
+    });
+
+    document.getElementById('signSearch').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderSigns();
+    });
+
+    document.addEventListener('DOMContentLoaded', renderSigns);
+    window.addEventListener('languageChanged', renderSigns);
+  </script>
+</body>
+</html>
